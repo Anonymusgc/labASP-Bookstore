@@ -16,7 +16,7 @@ public class BookController(IBookService service) : Controller
     public IActionResult Create(BookFormViewModel vm)
     {
         if (!ModelState.IsValid) return View(vm);                // pokaż formularz ponownie z błędami
-
+        
         service.Add(new Book
         {
             Title = vm.Title, Isbn = vm.Isbn, PublicationDate = vm.PublicationDate,
@@ -28,14 +28,23 @@ public class BookController(IBookService service) : Controller
     }
 
     [HttpGet]
-    public IActionResult Delete(int id)
+    public async IActionResult Delete(int id)
     {
-        var book = service.findByID(id);
+        var book = await _books.GetByIdAsync(id);
+        if (book is null)
+            return NotFound();
+
         return View(book);
     }
     public IActionResult ConfirmDelete(BookDeleteViewModel vm)
     {
-        service.Delete(vm.Id);
+        // service.Delete(vm.Id);
+        var deleted = await _books.DeleteAsync(id);
+        if (!deleted)
+            return NotFound();
+
+        TempData["Success"] = "Książka została usunięta.";
+        return RedirectToAction(nameof(Index));
         //return RedirectToPage(); To DO
     }
     
@@ -50,8 +59,9 @@ public class BookController(IBookService service) : Controller
     public async Task<IActionResult> Details(int id)
     {
         // update żeby działało z service
-        var book = service.findByID(id);
-        
+        var book = await Task.FromResult(_books.FirstOrDefault(b => b.Id == id));
+    if (book is null)
+        return NotFound();
         ViewBag.Id = id;
         return View(book);
     }
@@ -105,6 +115,12 @@ public class BookController(IBookService service) : Controller
          var book = service.findAll().FirstOrDefault(b => b.Isbn.Replace("-","") == isbn);
          if (book == null) return NotFound();
          return RedirectToAction(nameof(Details), new { id = book.Id });
+    }
+    
+    public IActionResult Docs(string? path)
+    {
+        ViewBag.CapturedPath = path ?? "(brak ścieżki)";
+        return View();
     }
     
     public async Task<IActionResult> Archive(int year, int month)

@@ -1,14 +1,31 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace labASP.Models;
 
 
 public class Book
 {
     public int Id { get; set; }
+    
+    [Required(ErrorMessage = "Tytuł jest wymagany.")]
+    [StringLength(200)]
     public string Title { get; set; } = "";
+    
+    [Required(ErrorMessage = "ISBN jest wymagany.")]
+    [StringLength(20)]
     public string Isbn { get; set; } = "";
+    
+    [DataType(DataType.Date)]
     public DateTime? PublicationDate { get; set; }   // gravity.db: publication_date
+    
+    [Range(1, 10000)]
     public int NumPages { get; set; }                // gravity.db: num_pages
+   
+    [Range(0, 10000)]
     public decimal Price { get; set; }
+    
+    [Required(ErrorMessage = "Autor jest wymagany.")]
+    [StringLength(150)]
     public string Author { get; set; } = "";          // tymczasowo tekst; w Lab 5 zamienimy na relację N:M (model wzorowany na bazie gravity.db)
 }
 
