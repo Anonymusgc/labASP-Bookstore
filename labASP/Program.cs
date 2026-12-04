@@ -23,6 +23,12 @@ builder.Services.AddScoped<IBookService, EfBookService>();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<BookDbContext>();
+    await db.Database.MigrateAsync();
+}
+
 app.UseMiddleware<RequestTimingMiddleware>();
 
 // Configure the HTTP request pipeline.
