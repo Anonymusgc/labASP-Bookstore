@@ -1,7 +1,15 @@
 ﻿@model labASP.Models.Book?
+@{
+    ViewData["Title"] = "Usuń książkę";
+}
 
-<h2>Czy usunąć książke</h2>
-<form method="post" asp-action="ConfirmDelete">
-    <input asp-for="Id" type="hidden"/>
-    <button class="btn btn-danger" type="submit">Usuń</button>
+<h1>Usuń książkę</h1>
+<div class="alert alert-danger">
+    Czy na pewno chcesz usunąć książkę <strong>@Model.Title</strong> (ISBN: <code>@Model.Isbn</code>)?
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Tak, usuń</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
 </form>

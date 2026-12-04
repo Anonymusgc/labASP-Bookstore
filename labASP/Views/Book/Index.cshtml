@@ -1,34 +1,87 @@
-@model IEnumerable<Book>
+@model labASP.Models.PagedResult<labASP.Models.Book>
 @{
     ViewData["Title"] = "Lista książek";
-    Layout = "_Layout";
+    string currentSort = ViewBag.Sort ?? "title";
+    string currentDir = ViewBag.Dir ?? "asc";
+    string NextDir(string col) => (currentSort == col && currentDir == "asc") ? "desc" : "asc";
 }
-@section Styles {
-    <style>
-        .table thead th {
-            background-color: #f8f8f8;
-            border-bottom: 2px solid blue;
-        }
-    </style>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Lista książek</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Dodaj książkę</a>
+</div>
+
+@if (TempData["Success"] is string msg)
+{
+    <div class="alert alert-success">@msg</div>
 }
-<h2>Książki</h2>
-<a asp-action="Create" class="btn btn-primary mb-3">+ Dodaj książkę</a>
-<table class="table">
-    <thead><tr><th>Tytuł</th><th>Autor</th><th>Rok</th><th>Cena</th></tr></thead>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Szukaj po tytule lub ISBN..." />
+    </div>
+    <input type="hidden" name="pageSize" value="@Model.PageSize" />
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Szukaj</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Wyczyść</a>
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>
+                <a asp-action="Index" asp-route-search="@ViewBag.Search" asp-route-pageSize="@Model.PageSize"
+                   asp-route-sort="title" asp-route-dir="@NextDir("title")">Tytuł</a>
+            </th>
+            <th>Autor</th>
+            <th>ISBN</th>
+            <th>
+                <a asp-action="Index" asp-route-search="@ViewBag.Search" asp-route-pageSize="@Model.PageSize"
+                   asp-route-sort="date" asp-route-dir="@NextDir("date")">Data wydania</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-search="@ViewBag.Search" asp-route-pageSize="@Model.PageSize"
+                   asp-route-sort="price" asp-route-dir="@NextDir("price")">Cena</a>
+            </th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
     <tbody>
-    @foreach (var b in Model)
-    {
-        <partial name="_BookRow" model="b" />
-    }
+        @foreach (var book in Model.Items)
+        {
+            <tr>
+                <td>@book.Title</td>
+                <td>@book.Author</td>
+                <td><code>@book.Isbn</code></td>
+                <td>@book.PublicationDate?.ToString("yyyy-MM-dd")</td>
+                <td>@book.Price.ToString("C")</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@book.Id" class="btn btn-sm btn-info">Szczegóły</a>
+                    <a asp-action="Edit" asp-route-id="@book.Id" class="btn btn-sm btn-warning">Edytuj</a>
+                    <a asp-action="Delete" asp-route-id="@book.Id" class="btn btn-sm btn-danger">Usuń</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>
 
-@section Footer {
-    <span class="ms-3">| Liczba książek: </span>
-}
-
-@section Scripts {
-    <script>
-        console.log("Skrypt widoku Book/Index został uruchomiony");
-    </script>
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Stronicowanie">
+        <ul class="pagination">
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@p"
+                       asp-route-pageSize="@Model.PageSize"
+                       asp-route-search="@ViewBag.Search"
+                       asp-route-sort="@currentSort"
+                       asp-route-dir="@currentDir">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
 }
