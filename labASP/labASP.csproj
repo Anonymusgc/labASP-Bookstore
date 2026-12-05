@@ -9,8 +9,6 @@
     <ItemGroup>
       <Folder Include="Areas\Gravity\Controllers\" />
       <Folder Include="Areas\Gravity\Data\" />
-      <Folder Include="Areas\Gravity\Models\" />
-      <Folder Include="Areas\Gravity\Views\" />
       <Folder Include="Pages\" />
     </ItemGroup>
 
@@ -21,6 +19,11 @@
         <PrivateAssets>all</PrivateAssets>
       </PackageReference>
       <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.4" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.4" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.0">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
       <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="11.0.0-preview.1.26230.3" />
     </ItemGroup>
 

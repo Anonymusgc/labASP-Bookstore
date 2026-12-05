@@ -47,7 +47,9 @@ public partial class GravityContext : DbContext
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
         => optionsBuilder.UseSqlite("Data Source=C:\\Users\\Student\\RiderProjects\\labASP-Bookstore\\labASP\\src\\BookStore.Web\\App_Data\\gravity.db");
-
+    
+    
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Address>(entity =>
@@ -280,5 +282,13 @@ public partial class GravityContext : DbContext
         OnModelCreatingPartial(modelBuilder);
     }
 
-    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+    
+    
+    void OnModelCreatingPartial(ModelBuilder modelBuilder)   // wywoływana na końcu OnModelCreating – nadpisuje poprzednią konfigurację
+    {
+        modelBuilder.Entity<Book>().Property(e => e.BookId).ValueGeneratedOnAdd();
+        modelBuilder.Entity<Author>().Property(e => e.AuthorId).ValueGeneratedOnAdd();
+        modelBuilder.Entity<Publisher>().Property(e => e.PublisherId).ValueGeneratedOnAdd();
+        modelBuilder.Entity<BookLanguage>().Property(e => e.LanguageId).ValueGeneratedOnAdd();
+    }
 }

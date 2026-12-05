@@ -3,11 +3,15 @@ using labASP.Middleware;
 using labASP.Models;
 using labASP.Models.Ef;
 using Microsoft.EntityFrameworkCore;
+using labASP.Areas.Gravity.Data;
+
 
 var builder = WebApplication.CreateBuilder(args);
 var connection = builder.Configuration["Database:ConnectionString"];
 
 // Add services to the container.
+builder.Services.AddDbContext<GravityContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("Gravity")));
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<RequestStats>();
 builder.Services.AddScoped<LogActionFilter>();
@@ -55,6 +59,7 @@ app.MapControllerRoute("books-by-isbn", "books/isbn/{isbn:regex(^\\d{{13}}$)}",
     new { controller = "Book", action = "ByIsbn" });                    // regex: dokładnie 13 cyfr
 app.MapControllerRoute("docs", "docs/{*path}",
     new { controller = "Home", action = "Docs" });                      // catch-all
+app.MapAreaControllerRoute("gravity-area", "Gravity", "Gravity/{controller=Books}/{action=Index}/{id?}");
 app.MapControllerRoute("admin-area", "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 app.MapControllerRoute(
     name: "archive",
