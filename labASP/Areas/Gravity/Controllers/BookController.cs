@@ -6,7 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using labASP.Areas.Gravity.Data;
-using labASP.Areas.Gravity.Models;
+using labASP.Models;
+using Book = labASP.Areas.Gravity.Models.Book;
 
 namespace labASP.Areas.Gravity.Controllers
 {
@@ -21,10 +22,34 @@ namespace labASP.Areas.Gravity.Controllers
         }
 
         // GET: Gravity/Book
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int page = 1, string? search = null)
         {
-            var gravityContext = _context.Books.Include(b => b.Language).Include(b => b.Publisher);
-            return View(await gravityContext.ToListAsync());
+            const int pageSize = 20;
+            IQueryable<Book> q = _context.Books.AsNoTracking();
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var pattern = $"%{search.Trim()}%";
+                // LIKE w SQLite nie rozróżnia wielkości liter (Contains → instr() rozróżnia); N:M w Where → EXISTS
+                q = q.Where(b => EF.Functions.Like(b.Title!, pattern) ||
+                                 b.Authors.Any(a => EF.Functions.Like(a.AuthorName!, pattern)));
+            }
+            var total = await q.CountAsync();
+            page = Math.Clamp(page, 1, Math.Max(1, (int)Math.Ceiling(total / (double)pageSize)));
+            var items = await q.Include(b => b.Language).Include(b => b.Publisher).Include(b => b.Authors)
+                .OrderBy(b => b.Title).ThenBy(b => b.BookId)
+                .Skip((page - 1) * pageSize).Take(pageSize)
+                .AsSplitQuery()
+                .ToListAsync();
+            ViewBag.Search = search;
+            return View(new PagedResult<Book>(items, page, pageSize, total));
+            
+            //var gravityContext = _context.Books
+                //.Include(b => b.Language)
+                //.Include(b => b.Publisher).OrderBy();
+            
+            
+            
+            //return View(await gravityContext.ToListAsync());
         }
 
         // GET: Gravity/Book/Details/5
