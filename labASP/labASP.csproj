@@ -7,6 +7,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <Folder Include="Areas\Gravity\Controllers\" />
+      <Folder Include="Areas\Gravity\Data\" />
+      <Folder Include="Areas\Gravity\Models\" />
+      <Folder Include="Areas\Gravity\Views\" />
       <Folder Include="Pages\" />
     </ItemGroup>
 
@@ -17,6 +21,7 @@
         <PrivateAssets>all</PrivateAssets>
       </PackageReference>
       <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.4" />
+      <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="11.0.0-preview.1.26230.3" />
     </ItemGroup>
 
 </Project>
